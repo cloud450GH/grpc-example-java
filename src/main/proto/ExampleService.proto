@@ -1,0 +1,33 @@
+syntax = "proto3";
+option java_multiple_files = true; // split the files up per Java conventions
+option java_outer_classname = "ExampleServiceProto"; // Not sure if we even need to bother or if there would be a more appropriate name
+package com.example.example_service; // Java package for the generated files
+
+// Example model objects
+// Not sure why we need to number them, seems sloppy.
+message ExampleError {
+  int32 errId = 1;
+  string errMsg = 2;
+}
+
+message ExampleRequest {
+  string exampleString = 1;
+}
+
+message ExampleResponse {
+  bool success = 1;
+  ExampleError error = 2;
+  string response = 3;
+}
+
+message ExampleVoid {}
+
+service ExampleService {
+  // Why {}? Does something go inside?
+  // Fun fact, I accidentally had a ";" instead of "{}"
+  // and for the life of me I could not figure out why the grpc
+  // code was never being created... Not sure why it didn't
+  // generate an error... but it probably should?
+  rpc doExampleCall(ExampleRequest) returns (ExampleResponse) {}
+  rpc shutdown(ExampleVoid) returns (ExampleVoid) {}
+}

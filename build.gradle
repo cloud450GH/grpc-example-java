@@ -1,0 +1,76 @@
+plugins {
+	id 'java'
+	id 'application'
+
+	// gRPC plugin to generate Java classes from protobuf files
+	// proto files are read from src/main/proto (default)
+	// https://github.com/google/protobuf-gradle-plugin
+	id 'com.google.protobuf' version "0.9.5"
+}
+
+group = 'org.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	// Java 25 is newly released, we'll give that a try
+//	sourceCompatibility = JavaVersion.VERSION_25
+//	targetCompatibility = JavaVersion.VERSION_25
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25);
+	}
+}
+
+application {
+	mainClass.set("org.example.Main")
+}
+
+// Artifacts were the latest versions at the time (Sept. 2025)
+protobuf {
+	protoc {
+		artifact = 'com.google.protobuf:protoc:4.32.1'
+	}
+
+	plugins {
+		grpc {
+			artifact = 'io.grpc:protoc-gen-grpc-java:1.75.0'
+		}
+	}
+	// This block is needed to generate the gRPC stub code
+	// in build/generated/sources/proto/main/grpc
+	// Kind of ridiculous that we need to add this...
+	// It should be enabled by default (or a simple property should control it)
+	generateProtoTasks {
+		all().each { task ->
+			task.plugins {
+				grpc {}
+			}
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+def GRPC_VERSION = '1.75.0'
+def PROTO_BUF_VERSION = '4.32.1'
+dependencies {
+
+	// GRPC dependencies
+	implementation("io.grpc:grpc-netty-shaded:${GRPC_VERSION}")
+	implementation("io.grpc:grpc-protobuf:${GRPC_VERSION}")
+	implementation("io.grpc:grpc-stub:${GRPC_VERSION}")
+
+	// Protobuf dependencies
+	implementation "com.google.protobuf:protobuf-java:${PROTO_BUF_VERSION}" // Protobuf runtime
+	//implementation "com.google.protobuf:protobuf-java-util:${PROTO_BUF_VERSION}" // Optional, for utility classes
+
+	// JUnit
+	testImplementation platform('org.junit:junit-bom:5.10.0')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+	useJUnitPlatform()
+}
