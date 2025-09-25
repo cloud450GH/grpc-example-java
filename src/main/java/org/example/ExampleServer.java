@@ -29,9 +29,9 @@ public class ExampleServer {
 
 		// Verify service was registered
 		IO.println("Services offered by the server:");
-		server.getServices().forEach(service -> {
-			IO.println("\t" + service.getServiceDescriptor().getName());
-		});
+		server.getServices().forEach(service ->
+			IO.println("\t" + service.getServiceDescriptor().getName())
+		);
 	}
 
 	public void shutdown() throws InterruptedException {
